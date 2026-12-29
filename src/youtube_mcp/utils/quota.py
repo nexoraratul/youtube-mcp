@@ -11,7 +11,13 @@ Uploads and searches therefore do not consume the 10,000-unit pool.
 This module tracks each bucket and hard-fails when one is exhausted.
 """
 
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+
+def _today_pt() -> date:
+    """Current date in Pacific Time; Google quota resets at midnight PT."""
+    return datetime.now(ZoneInfo("America/Los_Angeles")).date()
 
 
 class QuotaExhaustedError(Exception):
@@ -69,10 +75,10 @@ class QuotaTracker:
         }
         self._used = 0
         self._bucket_used = {name: 0 for name in self.bucket_limits}
-        self._date = date.today()
+        self._date = _today_pt()
 
     def _reset_if_new_day(self):
-        today = date.today()
+        today = _today_pt()
         if today != self._date:
             self._used = 0
             self._bucket_used = {name: 0 for name in self.bucket_limits}

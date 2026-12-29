@@ -97,7 +97,7 @@ def test_status_backward_compatible_keys():
     assert status["used"] == 1
     assert status["remaining"] == 9_999
     assert status["limit"] == 10_000
-    assert status["date"] == str(date.today())
+    assert status["date"] == str(tracker._date)
     assert status["buckets"]["search"]["used"] == 1
     assert status["buckets"]["video_insert"]["used"] == 1
 
@@ -109,10 +109,7 @@ def test_resets_on_new_day():
     tracker.consume("list")
     assert tracker.used == 1
 
-    with patch("youtube_mcp.utils.quota.date") as mock_date:
-        tomorrow = date(2099, 1, 1)
-        mock_date.today.return_value = tomorrow
-        mock_date.side_effect = lambda *args, **kw: date(*args, **kw)
+    with patch("youtube_mcp.utils.quota._today_pt", return_value=date(2099, 1, 1)):
         assert tracker.used == 0
         assert tracker.remaining == 10_000
         buckets = tracker.status()["buckets"]
