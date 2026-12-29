@@ -264,6 +264,10 @@ No — the YouTube Data API has no profile-picture endpoint, and channel name/ha
 **Which AI agents work with it?**
 Any client that supports MCP — over HTTP with a Bearer API key, via OAuth connectors, or locally over stdio.
 
+## 🔍 Listed on Glama
+
+YouTube MCP is listed in the [Glama MCP directory](https://glama.ai/mcp/servers/nexoraratul/youtube-mcp), where you can browse its tools, check its quality score, and test the server online using the [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## 🤝 Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). For security reports, see [SECURITY.md](SECURITY.md).
