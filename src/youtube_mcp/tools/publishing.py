@@ -23,7 +23,9 @@ def youtube_upload_video(
 ) -> dict:
     """Upload a video to YouTube.
 
-    Costs 1,600 quota units. Video is uploaded as private by default.
+    Costs 1 call from the separate videos.insert bucket (100 calls/day by
+    default); it does not consume the shared 10,000-unit pool. Video is
+    uploaded as private by default.
 
     Args:
         file_path: Absolute path to the video file
@@ -72,7 +74,8 @@ def youtube_upload_video(
         "privacy": response["status"]["privacyStatus"],
         "publish_at": response["status"].get("publishAt"),
         "url": f"https://www.youtube.com/watch?v={response['id']}",
-        "quota_cost": 1600,
+        "quota_cost": 1,
+        "quota_bucket": "videos.insert (100 calls/day)",
     }
 
 
@@ -91,7 +94,8 @@ def youtube_create_upload_session(
     with one HTTP PUT to upload_url, using the same Content-Type; no other
     credentials are needed, so treat the URL as a secret. The response to the
     PUT holds the new video's ID. Nothing appears on the channel until the file
-    has been sent. Costs 1,600 quota units.
+    has been sent. Costs 1 call from the separate videos.insert bucket
+    (100 calls/day by default), not the shared 10,000-unit pool.
 
     The video is always private. YouTube may keep videos uploaded through an
     unaudited API project locked as private.

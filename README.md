@@ -234,7 +234,7 @@ uv run ruff check .  # lint
 Yes — MIT licensed, self-hosted on your own Vercel + Google Cloud accounts. No paid tiers, no telemetry, no lock-in.
 
 **Are there rate limits?**
-This server adds no rate limiting of its own. YouTube's API quota still applies (10,000 units/day by default per Google project; uploads cost 1,600 units). Request a quota increase from Google if you outgrow it.
+This server adds no rate limiting of its own. YouTube's granular API quota still applies per Google project (default: 100 `videos.insert` upload calls/day and 100 `search.list` calls/day in their own buckets, plus 10,000 units/day for all other endpoints combined; resets at midnight Pacific Time). Request a quota increase from Google if you outgrow it.
 
 **Why does access expire after ~7 days?**
 If your Google OAuth app is in *Testing* mode, Google expires refresh tokens after about 7 days. Reconnect from the home page, or publish/verify your OAuth app for long-lived tokens.
