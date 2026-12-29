@@ -162,7 +162,9 @@ NORMAL_USER_PATH = (
     + "<p><a href='/' style='display:inline-flex;align-items:center;justify-content:center;"
     "min-height:48px;padding:10px 20px;border-radius:12px;background:var(--ink);"
     "color:var(--bg);font-weight:600;text-decoration:none'>"
-    "Go to the home page — start without a token</a></p><hr>"
+    "Go to the home page — start without a token</a></p>"
+    + connect.DEPLOYMENT_REQUIREMENTS
+    + "<hr>"
     "<h2>Server owner only</h2>"
     "<p>The section below is only for the server owner to renew "
     "<code>GOOGLE_REFRESH_TOKEN</code>. Regular users do not need to do anything here.</p>"

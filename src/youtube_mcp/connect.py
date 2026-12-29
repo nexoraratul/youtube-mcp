@@ -386,6 +386,37 @@ BRAND_ACCOUNT_NOTE = (
     "in OAuth.</p>"
 )
 
+# What a new deployer needs, shown on the home and /setup pages so nobody
+# has to guess the requirements before deploying their own copy.
+DEPLOYMENT_REQUIREMENTS = (
+    "<hr><section><h2>Deployment requirements</h2>"
+    "<p>Deploying your own copy? You need:</p><ul>"
+    "<li>A <b>Vercel account</b> (free tier works) with a <b>private Blob store</b> "
+    "attached to the project (Storage &rarr; Create &rarr; Blob, private access). "
+    "Attaching it sets <code>BLOB_READ_WRITE_TOKEN</code> automatically.</li>"
+    "<li>Environment variables in Vercel: <code>CONNECT_SECRET</code> (random, "
+    "at least 32 characters), <code>MCP_ACCESS_TOKEN</code> (random, at least 24 "
+    "characters, owner only — never share it), <code>GOOGLE_CLIENT_ID</code>, "
+    "<code>GOOGLE_CLIENT_SECRET</code> and <code>GOOGLE_REFRESH_TOKEN</code> "
+    "(from the <a href='/setup'>/setup</a> page after first deploy). Optional: "
+    "<code>YOUTUBE_API_KEY</code> and <code>PUBLIC_HOSTS</code>. Redeploy after "
+    "changing any variable.</li>"
+    "<li>A <b>Google Cloud project</b> with <b>YouTube Data API v3</b>, "
+    "<b>YouTube Analytics API</b> and <b>YouTube Reporting API</b> enabled.</li>"
+    "<li>An <b>OAuth consent screen</b> (External). While it stays in "
+    "Testing mode, add every channel owner's Google account as a "
+    "<b>test user</b>, or sign-in will be refused.</li>"
+    "<li>An OAuth client of type <b>Web application</b> with this authorized "
+    "redirect URI: <code>https://&lt;your-domain&gt;/oauth/callback</code></li>"
+    "<li>For a <b>Brand Account</b> channel, the Google account signing in must "
+    "be an <b>Owner or Manager</b> in Brand Account settings — a YouTube Studio "
+    "Permissions invite alone will not appear in Google's chooser.</li>"
+    "<li><b>Quota:</b> per Google project, 100 video uploads/day and 100 "
+    "searches/day in their own buckets, plus 10,000 units/day for all other "
+    "endpoints (reset at midnight Pacific Time).</li>"
+    "</ul></section>"
+)
+
 
 def _problem(message: str, status: int = 400) -> Response:
     return page(f"<h1>Could not connect</h1><p>{message}</p>", status)
@@ -540,7 +571,7 @@ def _login_page(request: Request, title: str, text: str) -> Response:
         "<button>Sign in with Google only</button></form>"
         "<p class='mid'>By signing in you agree to the <a href='/terms'>Terms</a> and "
         "<a href='/privacy'>Privacy Policy</a>.</p></div>"
-        + ABOUT,
+        + DEPLOYMENT_REQUIREMENTS + ABOUT,
         style=CONNECT_STYLE,
     )
 
@@ -587,7 +618,7 @@ async def home_page(request: Request):
         "<a href='https://claude.ai/customize/connectors'>Connectors</a> page and click "
         "<b>Connect</b>.</p>"
         f"<div class='copy'><span class='url'>{url}</span>"
-        f"<button type='button' data-copy='{url}'>Copy</button></div>" + ABOUT + COPY_SCRIPT
+        f"<button type='button' data-copy='{url}'>Copy</button></div>" + DEPLOYMENT_REQUIREMENTS + ABOUT + COPY_SCRIPT
     )
     return page(body, style=CONNECT_STYLE)
 

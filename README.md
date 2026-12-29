@@ -44,6 +44,19 @@ Most YouTube MCP servers only scrape transcripts or run a basic search. **YouTub
 - **Research**: *"What are people searching for around 'AI video tools'? What's trending in Tech?"*
 - **Report**: *"Schedule a daily channel report and download yesterday's CSV."*
 
+## ✅ Deployment requirements
+
+Before you deploy, make sure you have everything below — nothing else is needed:
+
+- [ ] A **Vercel account** (the free tier works).
+- [ ] A **private Blob store** attached to the Vercel project (Storage → Create → Blob, private access). Attaching it sets `BLOB_READ_WRITE_TOKEN` automatically.
+- [ ] Environment variables set in Vercel (details in Quick Start step 2): `CONNECT_SECRET` (random, **32+ characters**), `MCP_ACCESS_TOKEN` (random, **24+ characters**, owner only — never share it), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` (obtained from the `/setup` page after first deploy). Optional: `YOUTUBE_API_KEY`, `PUBLIC_HOSTS`. Redeploy after changing any variable.
+- [ ] A **Google Cloud project** with **YouTube Data API v3**, **YouTube Analytics API**, and **YouTube Reporting API** enabled.
+- [ ] An **OAuth consent screen** set to **External**. While it stays in *Testing* mode, add every channel owner's Google account as a **test user**, or sign-in will be refused.
+- [ ] An OAuth client of type **Web application** with this authorized redirect URI: `https://<your-domain>/oauth/callback`
+- [ ] For a **Brand Account** channel: the Google account signing in must be an **Owner or Manager** in [Brand Account settings](https://myaccount.google.com/brandaccounts) — a YouTube Studio Permissions invite alone will not appear in Google's chooser.
+- [ ] **Quota** (per Google project, reset at midnight Pacific Time): 100 video uploads/day and 100 searches/day in their own buckets, plus 10,000 units/day for all other endpoints.
+
 ## 🚀 Quick Start (Vercel)
 
 ### 1. Deploy

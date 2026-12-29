@@ -83,6 +83,9 @@ def test_setup_page_puts_normal_users_before_owner_form(client):
     assert "Create API key" in text
     # The token form remains, clearly labelled owner-only, below that path.
     assert "Server owner only" in text
+    assert "Deployment requirements" in text
+    assert "CONNECT_SECRET" in text and "BLOB_READ_WRITE_TOKEN" in text
+    assert "/oauth/callback" in text
     assert "MCP_ACCESS_TOKEN" in text
     assert text.index("no token needed here") < text.index("name='token'")
     # Brand Account guidance: choose the brand/channel, Owner/Manager needed.

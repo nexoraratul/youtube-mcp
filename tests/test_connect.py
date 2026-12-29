@@ -608,6 +608,7 @@ def test_one_step_signs_in_connects_channel_and_key_reaches_it(client):
     assert "BrandChannel" in text and "owner@mail.test" in text
     assert "Create API key" in text and "https://app.test/mcp" in text
     assert "MCP link" in text
+    assert "Deployment requirements" in text
     key = create_key(client)
     assert listed(client, key) == ["BrandChannel"]
     assert call(client, key)[0] == ["refresh-BrandChannel"]
