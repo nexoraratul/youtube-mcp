@@ -285,3 +285,6 @@ Built by **Ratul Ahamed ([Nexodev](https://github.com/nexoraratul))**, based on 
 **If this saved you time, drop a ⭐ — it helps other creators find it.**
 
 </div>
+
+
+[![nexoraratul/youtube-mcp MCP server](https://glama.ai/mcp/servers/nexoraratul/youtube-mcp/badges/score.svg)](https://glama.ai/mcp/servers/nexoraratul/youtube-mcp)
