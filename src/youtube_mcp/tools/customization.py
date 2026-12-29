@@ -6,6 +6,8 @@ reconnect of already-connected channels) is needed.
 
 Note: profile picture, channel name and handle cannot be changed through
 the YouTube Data API at all; those remain YouTube Studio tasks.
+youtube_set_profile_picture exists only to say so honestly and give the
+Studio steps — it never writes anything.
 """
 
 import base64
@@ -506,3 +508,115 @@ def youtube_update_channel_section(
     except Exception as exc:
         return _api_error(exc)
     return {**_section_summary(response), "updated": True}
+
+
+_PROFILE_PICTURE_MAX_BYTES = 2 * 1024 * 1024
+
+
+@mcp.tool()
+def youtube_set_profile_picture(
+    image_base64: str | None = None,
+    mime_type: str = "image/jpeg",
+    channel_id: str | None = None,
+) -> dict:
+    """Profile picture (DP) guidance — the API CANNOT change it.
+
+    IMPORTANT: The YouTube Data API has no profile-picture endpoint.
+    channels.update only writes brandingSettings.channel.*,
+    localizations, and status.selfDeclaredMadeForKids;
+    brandingSettings.image is not writable for the avatar. This tool
+    therefore NEVER changes the profile picture and must not be
+    reported as having done so. It validates an optional image and
+    returns the exact YouTube Studio steps for the channel owner.
+    Costs no quota; makes no API call.
+
+    Args:
+        image_base64: Optional base64 image to validate (JPEG/PNG, max 2MB)
+        mime_type: image/jpeg or image/png
+        channel_id: Channel ID the picture is intended for (optional)
+    """
+    result = {
+        "supported": False,
+        "updated": False,
+        "reason": (
+            "YouTube Data API has no profile picture endpoint; "
+            "channels.update cannot write the channel avatar. "
+            "The profile picture must be changed in YouTube Studio."
+        ),
+        "studio_url": "https://studio.youtube.com/",
+        "steps": [
+            "Open YouTube Studio (studio.youtube.com) signed in as the channel owner",
+            "Go to Customization in the left menu",
+            "Open the Branding tab",
+            "Under Picture, click Upload (or Change) and choose the image",
+            "Adjust the crop and click Done",
+            "Click Publish to apply the new profile picture",
+        ],
+        "image_requirements": (
+            "800x800 or larger, square, JPG/PNG/GIF, max 4MB"
+        ),
+    }
+    if channel_id:
+        result["channel_id"] = channel_id
+    if image_base64 is not None:
+        decoded = _decode_image(
+            image_base64,
+            mime_type,
+            _PROFILE_PICTURE_MAX_BYTES,
+            {"image/jpeg", "image/png"},
+        )
+        if isinstance(decoded, dict):
+            return {**result, "image_valid": False, **decoded}
+        image, resolved_mime = decoded
+        result["image_valid"] = True
+        result["image_size_bytes"] = len(image)
+        result["image_mime_type"] = resolved_mime
+    return result
+
+
+@mcp.tool()
+def youtube_set_made_for_kids(
+    made_for_kids: bool,
+    channel_id: str | None = None,
+) -> dict:
+    """Set the channel's self-declared made-for-kids status.
+
+    Writes status.selfDeclaredMadeForKids via channels.update
+    (part=status). Pass False for "Not made for kids". Costs 50 quota
+    units, plus 1 to resolve the channel when channel_id is omitted.
+
+    Args:
+        made_for_kids: True if the channel is made for kids, else False
+        channel_id: Channel ID (defaults to the connected channel)
+    """
+    if not isinstance(made_for_kids, bool):
+        return {"error": "made_for_kids must be true or false"}
+
+    youtube = auth.build_youtube_service()
+    if not channel_id:
+        found = _get_channel(youtube, None)
+        if isinstance(found, dict):
+            return found
+        channel_id = found[0]
+
+    quota.consume("update")
+    try:
+        response = (
+            youtube.channels()
+            .update(
+                part="status",
+                body={
+                    "id": channel_id,
+                    "status": {"selfDeclaredMadeForKids": made_for_kids},
+                },
+            )
+            .execute()
+        )
+    except Exception as exc:
+        return _api_error(exc)
+    status = response.get("status") or {}
+    return {
+        "channel_id": response.get("id", channel_id),
+        "made_for_kids": status.get("selfDeclaredMadeForKids", made_for_kids),
+        "updated": True,
+    }

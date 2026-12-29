@@ -298,3 +298,111 @@ class TestChannelSections:
 
         assert "error" in youtube_update_channel_section("nope", title="x")
         mock_yt.channelSections().update.assert_not_called()
+
+
+class TestSetProfilePicture:
+    @patch("youtube_mcp.tools.customization.auth")
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_never_writes_and_returns_studio_steps(self, mock_quota, mock_auth):
+        from youtube_mcp.tools.customization import youtube_set_profile_picture
+
+        result = youtube_set_profile_picture(_b64(PNG), "image/png", channel_id="UCmine")
+
+        assert result["supported"] is False
+        assert result["updated"] is False
+        assert "no profile picture endpoint" in result["reason"]
+        assert result["studio_url"] == "https://studio.youtube.com/"
+        assert any("Customization" in s for s in result["steps"])
+        assert any("Branding" in s for s in result["steps"])
+        assert any("Publish" in s for s in result["steps"])
+        assert "800x800" in result["image_requirements"]
+        assert result["image_valid"] is True
+        assert result["image_size_bytes"] == len(PNG)
+        assert result["channel_id"] == "UCmine"
+        # No API service built, no quota spent: nothing was written.
+        mock_auth.build_youtube_service.assert_not_called()
+        mock_quota.consume.assert_not_called()
+
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_without_image_still_guidance(self, mock_quota):
+        from youtube_mcp.tools.customization import youtube_set_profile_picture
+
+        result = youtube_set_profile_picture()
+        assert result["supported"] is False
+        assert "image_valid" not in result
+        mock_quota.consume.assert_not_called()
+
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_invalid_image_rejected(self, mock_quota):
+        from youtube_mcp.tools.customization import youtube_set_profile_picture
+
+        result = youtube_set_profile_picture(_b64(PNG), "image/jpeg")
+        assert result["supported"] is False
+        assert result["image_valid"] is False
+        assert "error" in result
+        mock_quota.consume.assert_not_called()
+
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_oversize_image_rejected(self, mock_quota):
+        from youtube_mcp.tools.customization import youtube_set_profile_picture
+
+        big = b"\xff\xd8\xff" + b"\x00" * (2 * 1024 * 1024)
+        result = youtube_set_profile_picture(_b64(big), "image/jpeg")
+        assert result["image_valid"] is False
+        assert "error" in result
+        mock_quota.consume.assert_not_called()
+
+
+class TestSetMadeForKids:
+    @patch("youtube_mcp.tools.customization.auth")
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_sets_not_for_kids_on_own_channel(self, mock_quota, mock_auth):
+        from youtube_mcp.tools.customization import youtube_set_made_for_kids
+
+        mock_yt = MagicMock()
+        mock_auth.build_youtube_service.return_value = mock_yt
+        _mock_channel(mock_yt)
+        mock_yt.channels().update().execute.return_value = {
+            "id": "UCmine",
+            "status": {"selfDeclaredMadeForKids": False},
+        }
+
+        result = youtube_set_made_for_kids(False)
+
+        assert result == {
+            "channel_id": "UCmine",
+            "made_for_kids": False,
+            "updated": True,
+        }
+        kwargs = mock_yt.channels().update.call_args.kwargs
+        assert kwargs["part"] == "status"
+        assert kwargs["body"] == {
+            "id": "UCmine",
+            "status": {"selfDeclaredMadeForKids": False},
+        }
+        assert mock_quota.consume.call_args_list == [call("list"), call("update")]
+
+    @patch("youtube_mcp.tools.customization.auth")
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_explicit_channel_skips_lookup(self, mock_quota, mock_auth):
+        from youtube_mcp.tools.customization import youtube_set_made_for_kids
+
+        mock_yt = MagicMock()
+        mock_auth.build_youtube_service.return_value = mock_yt
+        mock_yt.channels().update().execute.return_value = {
+            "id": "UCother",
+            "status": {"selfDeclaredMadeForKids": True},
+        }
+
+        result = youtube_set_made_for_kids(True, channel_id="UCother")
+
+        assert result["made_for_kids"] is True
+        mock_yt.channels().list.assert_not_called()
+        assert mock_quota.consume.call_args_list == [call("update")]
+
+    @patch("youtube_mcp.tools.customization.quota")
+    def test_non_bool_rejected_without_quota(self, mock_quota):
+        from youtube_mcp.tools.customization import youtube_set_made_for_kids
+
+        assert "error" in youtube_set_made_for_kids("false")
+        mock_quota.consume.assert_not_called()

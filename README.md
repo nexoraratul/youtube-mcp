@@ -134,7 +134,7 @@ uv run youtube-mcp
 
 Then register it in your MCP client as a stdio server running `uv run youtube-mcp`, and call `youtube_auth` once to sign in locally.
 
-## 🛠️ Tools (53)
+## 🛠️ Tools (55)
 
 ### Channel & videos
 | Tool | Description |
@@ -162,6 +162,8 @@ Then register it in your MCP client as a stdio server running `uv run youtube-mc
 | `youtube_list_channel_sections` | List homepage sections |
 | `youtube_create_channel_section` | Create a homepage section |
 | `youtube_update_channel_section` | Update a homepage section |
+| `youtube_set_made_for_kids` | Set channel made-for-kids declaration (e.g. Not for Kids) |
+| `youtube_set_profile_picture` | Profile-picture guidance — the API has no DP endpoint, returns exact Studio steps |
 
 ### Playlists
 | Tool | Description |
@@ -201,7 +203,7 @@ AI agent / MCP client
 │  YouTube MCP  (FastMCP + Starlette, Python 3.11+)       │
 │                                                         │
 │  /            sign-in + channel connect + API keys      │
-│  /mcp         MCP endpoint (53 tools)                   │
+│  /mcp         MCP endpoint (55 tools)                   │
 │  /setup       owner-only refresh-token setup            │
 │  /oauth/...   Google OAuth callbacks                    │
 │                                                         │
@@ -244,7 +246,7 @@ The Google account you sign in with must be an **Owner or Manager** of the Brand
 Yes. Every user signs in with their own Google account, connects their own channel(s), and creates their own API key. Keys are isolated per user.
 
 **Can it change my profile picture, channel name, or handle?**
-No — the YouTube Data API doesn't allow those. Set them in YouTube Studio. Everything else (banner, watermark, about, keywords, sections…) is covered.
+No — the YouTube Data API has no profile-picture endpoint, and channel name/handle aren't writable either. `youtube_set_profile_picture` validates your image and returns the exact YouTube Studio steps (Customization → Branding → Picture → Upload → Done → Publish); it never fakes a change. Everything else (banner, watermark, about, keywords, sections, made-for-kids…) is covered via API.
 
 **Which AI agents work with it?**
 Any client that supports MCP — over HTTP with a Bearer API key, via OAuth connectors, or locally over stdio.
