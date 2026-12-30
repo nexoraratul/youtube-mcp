@@ -13,6 +13,7 @@ One deployment. Multiple channels (including Brand Accounts). Works with **any A
 [![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-compatible-8A2BE2.svg)](https://modelcontextprotocol.io/)
 [![Deploy on Vercel](https://img.shields.io/badge/Deploy-Vercel-black.svg?logo=vercel)](https://vercel.com/new/clone?repository-url=https://github.com/nexoraratul/youtube-mcp)
 [![Open Source](https://img.shields.io/badge/Open%20Source-100%25-brightgreen.svg)](#license)
+[![Product Hunt](https://img.shields.io/badge/Product%20Hunt-YouTube%20MCP-da552f.svg?logo=producthunt&logoColor=white)](https://www.producthunt.com/posts/youtube-mcp-2)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/nexoraratul/youtube-mcp)
 
@@ -264,9 +265,11 @@ No — the YouTube Data API has no profile-picture endpoint, and channel name/ha
 **Which AI agents work with it?**
 Any client that supports MCP — over HTTP with a Bearer API key, via OAuth connectors, or locally over stdio.
 
-## 🔍 Listed on Glama
+## 🔍 Listed on
 
-YouTube MCP is listed in the [Glama MCP directory](https://glama.ai/mcp/servers/nexoraratul/youtube-mcp), where you can browse its tools, check its quality score, and test the server online using the [MCP Inspector](https://glama.ai/mcp/inspector).
+- **[Product Hunt](https://www.producthunt.com/posts/youtube-mcp-2)** — launched 30 December 2026; feedback welcome.
+- **[Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.nexoraratul/youtube-mcp)** — `io.github.nexoraratul/youtube-mcp`.
+- **[Glama MCP directory](https://glama.ai/mcp/servers/nexoraratul/youtube-mcp)** — browse its tools, check its quality score, and test the server online using the [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## 🤝 Contributing
 
